@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GudangBangunan — Sistem Stok Toko Bangunan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="brand">🏗 GudangBangunan</div>
+    <div class="tag">Stok Toko Bangunan Real-Time</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Operasional</div>
+    <div class="nav-item active" onclick="showPage('masuk',this)">
+      <span class="ic">↓</span> Barang Masuk
+    </div>
+    <div class="nav-item" onclick="showPage('keluar',this)">
+      <span class="ic">↑</span> Barang Keluar
+    </div>
+    <div class="nav-item" onclick="showPage('stok',this)">
+      <span class="ic">▣</span> Stok &amp; Gudang
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pg-title">Barang Masuk</div>
+    <button class="btn btn-p" id="topbar-btn" onclick="openTambah()">＋ Tambah Barang Masuk</button>
+  </div>
+
+  <!-- ══ PAGE: BARANG MASUK ══ -->
+  <div class="page active" id="page-masuk">
+    <div class="sgrid">
+      <div class="scard"><div class="slabel">Total Unit Masuk</div><div class="sval" id="s-masuk-unit" style="color:var(--teal)">0</div><div class="ssub">unit/item diterima</div></div>
+      <div class="scard"><div class="slabel">Transaksi Masuk</div><div class="sval" id="s-masuk-trx" style="color:var(--blue)">0</div><div class="ssub">nota penerimaan</div></div>
+      <div class="scard"><div class="slabel">Supplier Berbeda</div><div class="sval" id="s-masuk-sup" style="color:var(--amber)">0</div><div class="ssub">pemasok aktif</div></div>
+      <div class="scard"><div class="slabel">Item Terdaftar</div><div class="sval" id="s-masuk-item" style="color:var(--purple)">0</div><div class="ssub">jenis barang</div></div>
+    </div>
+    <div class="tcard">
+      <div class="tbar">
+        <span class="sec-title"> Riwayat Barang Masuk</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="sbox"><span style="color:var(--muted)">⌕</span><input type="text" placeholder="Cari barang..." oninput="filterTbl('tb-masuk',this.value)"></div>
+          <button class="btn btn-g btn-sm" onclick="doExport('tb-masuk','barang-masuk')">⬇ Export CSV</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>No.</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Satuan</th>
+        </tr></thead>
+        <tbody id="tb-masuk"></tbody>
+      </table>
+      <div id="em-masuk" class="empty"><div class="empty-ico"></div>Belum ada data barang masuk.<br>Klik <b>+ Tambah Barang Masuk</b> untuk mulai mencatat.</div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: BARANG KELUAR ══ -->
+  <div class="page" id="page-keluar">
+    <div class="sgrid-3">
+      <div class="scard"><div class="slabel">Total Unit Keluar</div><div class="sval" id="s-keluar-unit" style="color:var(--coral)">0</div><div class="ssub">unit/item terjual</div></div>
+      <div class="scard"><div class="slabel">Transaksi Keluar</div><div class="sval" id="s-keluar-trx" style="color:var(--amber)">0</div><div class="ssub">nota penjualan</div></div>
+      <div class="scard"><div class="slabel">Pelanggan</div><div class="sval" id="s-keluar-pel" style="color:var(--blue)">0</div><div class="ssub">pembeli berbeda</div></div>
+
+    </div>
+    <div class="tcard">
+      <div class="tbar">
+        <span class="sec-title"> Riwayat Barang Keluar</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="sbox"><span style="color:var(--muted)">⌕</span><input type="text" placeholder="Cari transaksi..." oninput="filterTbl('tb-keluar',this.value)"></div>
+          <button class="btn btn-g btn-sm" onclick="doExport('tb-keluar','barang-keluar')">⬇ Export CSV</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>No.</th><th>Nama Barang</th><th>Jumlah</th><th>Satuan</th>
+        </tr></thead>
+        <tbody id="tb-keluar"></tbody>
+      </table>
+      <div id="em-keluar" class="empty"><div class="empty-ico"></div>Belum ada data barang keluar.<br>Klik <b>+ Tambah Barang Keluar</b> untuk mulai mencatat.</div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: STOK & GUDANG ══ -->
+  <div class="page" id="page-stok">
+    <div class="sgrid-3">
+      <div class="scard"><div class="slabel">Total SKU</div><div class="sval" id="s-stok-sku" style="color:var(--teal)">0</div><div class="ssub">jenis barang</div></div>
+      <div class="scard"><div class="slabel">Stok Kritis / Habis</div><div class="sval" id="s-stok-kritis" style="color:var(--coral)">0</div><div class="ssub">perlu restock segera</div></div>
+      <div class="scard"><div class="slabel">Total Unit di Gudang</div><div class="sval" id="s-stok-unit" style="color:var(--blue)">0</div><div class="ssub">semua jenis</div></div>
+
+    </div>
+    <div class="tcard">
+      <div class="tbar">
+        <span class="sec-title">Inventaris Toko Bangunan</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="sbox"><span style="color:var(--muted)">⌕</span><input type="text" placeholder="Cari barang..." oninput="filterTbl('tb-stok',this.value)"></div>
+          <select onchange="filterKat(this.value)" style="background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;color:var(--muted2);font-family:var(--font-b);font-size:12px;outline:none;">
+            <option value="">Semua Kategori</option>
+            <option>Semen &amp; Beton</option>
+            <option>Besi &amp; Baja</option>
+            <option>Cat &amp; Pelapis</option>
+            <option>Keramik &amp; Granit</option>
+            <option>Pipa &amp; Sanitasi</option>
+            <option>Kayu &amp; Triplek</option>
+            <option>Atap &amp; Rangka</option>
+            <option>Listrik &amp; Lampu</option>
+            <option>Alat Tangan</option>
+            <option>Lainnya</option>
+          </select>
+          <button class="btn btn-g btn-sm" onclick="doExport('tb-stok','inventaris')">⬇ Export CSV</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Nama Barang</th><th>Kategori</th><th>Rak</th><th>Stok</th>
+          <th>Satuan</th><th>Min. Stok</th><th>Total Masuk</th><th>Total Keluar</th><th>Status</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="tb-stok"></tbody>
+      </table>
+      <div id="em-stok" class="empty"><div class="empty-ico"></div>Belum ada data inventaris.<br>Tambahkan barang lewat menu <b>Barang Masuk</b>.</div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- ═══ MODAL: BARANG MASUK ═══ -->
+<div class="mover" id="m-masuk" onclick="if(event.target===this)closeM('m-masuk')">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle">📦 Tambah Barang Masuk</span>
+      <div class="mclose" onclick="closeM('m-masuk')">✕</div>
+    </div>
+
+    <div class="msec">Informasi Barang</div>
+    <div class="fgrid">
+      <div class="fg">
+        <label>Nama Barang <span class="req">*</span></label>
+        <input id="mi-nama" placeholder="cth. Semen Gresik 50kg" list="dl-barang">
+        <datalist id="dl-barang"></datalist>
+      </div>
+      <div class="fg">
+        <label>Kategori <span class="req">*</span></label>
+        <select id="mi-kat" onchange="setSatuanDefault()">
+          <option value="">— pilih kategori —</option>
+          <option>Semen &amp; Beton</option>
+          <option>Besi &amp; Baja</option>
+          <option>Cat &amp; Pelapis</option>
+          <option>Keramik &amp; Granit</option>
+          <option>Pipa &amp; Sanitasi</option>
+          <option>Kayu &amp; Triplek</option>
+          <option>Atap &amp; Rangka</option>
+          <option>Listrik &amp; Lampu</option>
+          <option>Alat Tangan</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Jumlah Masuk <span class="req">*</span></label>
+        <input id="mi-jml" type="number" min="1" placeholder="0">
+      </div>
+      <div class="fg">
+        <label>Satuan <span class="req">*</span></label>
+        <select id="mi-sat">
+          <option value="Sak">Sak</option>
+          <option value="Batang">Batang</option>
+          <option value="Lembar">Lembar</option>
+          <option value="Kg">Kg</option>
+          <option value="Ton">Ton</option>
+          <option value="M">Meter (m)</option>
+          <option value="M2">Meter Persegi (m²)</option>
+          <option value="M3">Meter Kubik (m³)</option>
+          <option value="Pcs">Pcs</option>
+          <option value="Lusin">Lusin</option>
+          <option value="Dus">Dus</option>
+          <option value="Kaleng">Kaleng</option>
+          <option value="Galon">Galon</option>
+          <option value="Roll">Roll</option>
+          <option value="Set">Set</option>
+          <option value="Unit">Unit</option>
+          <option value="Buah">Buah</option>
+          <option value="Kubik">Kubik</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label>Stok Minimum</label>
+        <input id="mi-min" type="number" min="0" placeholder="10">
+      </div>
+    </div>
+
+    <div class="msec">Informasi Pengiriman</div>
+    <div class="fgrid">
+      <div class="fg">
+        <label>Supplier / Pemasok</label>
+        <input id="mi-sup" placeholder="cth. CV Sumber Material" list="dl-supplier">
+        <datalist id="dl-supplier"></datalist>
+      </div>
+      <div class="fg">
+        <label>Lokasi Rak / Area</label>
+        <select id="mi-rak">
+          <option value="Rak A - Semen">Rak A — Semen &amp; Material Berat</option>
+          <option value="Rak B - Besi">Rak B — Besi, Baja &amp; Beton</option>
+          <option value="Rak C - Cat">Rak C — Cat &amp; Pelapis</option>
+          <option value="Rak D - Keramik">Rak D — Keramik &amp; Granit</option>
+          <option value="Rak E - Pipa">Rak E — Pipa &amp; Sanitasi</option>
+          <option value="Rak F - Kayu">Rak F — Kayu &amp; Triplek</option>
+          <option value="Rak G - Atap">Rak G — Atap &amp; Rangka</option>
+          <option value="Rak H - Listrik">Rak H — Listrik &amp; Lampu</option>
+          <option value="Rak I - Alat">Rak I — Alat Tangan &amp; Lainnya</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Metode Penyimpanan</label>
+        <select id="mi-met">
+          <option value="FIFO">FIFO — Barang lama keluar dulu</option>
+          <option value="LIFO">LIFO — Barang baru keluar dulu</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Tanggal Masuk</label>
+        <input id="mi-tgl" type="date">
+      </div>
+      <div class="fg full">
+        <label>Catatan</label>
+        <textarea id="mi-cat" rows="2" placeholder="Kondisi barang, nomor surat jalan, keterangan khusus..."></textarea>
+      </div>
+    </div>
+    <div class="fact">
+      <button class="btn btn-p" onclick="simpanMasuk()">✓ Simpan Barang Masuk</button>
+      <button class="btn btn-g" onclick="closeM('m-masuk')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: BARANG KELUAR ═══ -->
+<div class="mover" id="m-keluar" onclick="if(event.target===this)closeM('m-keluar')">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle">🚚 Tambah Barang Keluar</span>
+      <div class="mclose" onclick="closeM('m-keluar')">✕</div>
+    </div>
+    <div class="fgrid">
+      <div class="fg full">
+        <label>Pilih Barang <span class="req">*</span></label>
+        <select id="ko-brg" onchange="updateInfoKeluar()">
+          <option value="">— pilih barang dari stok tersedia —</option>
+        </select>
+        <div class="stok-info" id="ko-info"></div>
+      </div>
+      <div class="fg">
+        <label>Jumlah Keluar <span class="req">*</span></label>
+        <input id="ko-jml" type="number" min="1" placeholder="0">
+      </div>
+
+      <div class="fg">
+        <label>Pelanggan / Pembeli <span class="req">*</span></label>
+        <input id="ko-pel" placeholder="Nama pelanggan / proyek" list="dl-pelanggan">
+        <datalist id="dl-pelanggan"></datalist>
+      </div>
+      <div class="fg">
+        <label>Tanggal Keluar</label>
+        <input id="ko-tgl" type="date">
+      </div>
+      <div class="fg full">
+        <label>Keterangan</label>
+        <textarea id="ko-ket" rows="2" placeholder="No. faktur, nama proyek, keterangan lain..."></textarea>
+      </div>
+    </div>
+    <div class="fact">
+      <button class="btn btn-p" onclick="simpanKeluar()">✓ Simpan Barang Keluar</button>
+      <button class="btn btn-g" onclick="closeM('m-keluar')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: EDIT BARANG ═══ -->
+<div class="mover" id="m-edit" onclick="if(event.target===this)closeM('m-edit')">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle">✎ Edit Barang</span>
+      <div class="mclose" onclick="closeM('m-edit')">✕</div>
+    </div>
+    <input type="hidden" id="edit-key">
+    <div class="fgrid">
+      <div class="fg">
+        <label>Nama Barang</label>
+        <input id="edit-nama">
+      </div>
+      <div class="fg">
+        <label>Kategori</label>
+        <select id="edit-kat">
+          <option>Semen &amp; Beton</option><option>Besi &amp; Baja</option>
+          <option>Cat &amp; Pelapis</option><option>Keramik &amp; Granit</option>
+          <option>Pipa &amp; Sanitasi</option><option>Kayu &amp; Triplek</option>
+          <option>Atap &amp; Rangka</option><option>Listrik &amp; Lampu</option>
+          <option>Alat Tangan</option><option>Lainnya</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Stok Sekarang</label>
+        <input id="edit-stok" type="number" min="0">
+      </div>
+      <div class="fg">
+        <label>Stok Minimum</label>
+        <input id="edit-min" type="number" min="0">
+      </div>
+      <div class="fg">
+        <label>Satuan</label>
+        <select id="edit-sat">
+          <option>Sak</option><option>Batang</option><option>Lembar</option>
+          <option>Kg</option><option>Ton</option><option>M</option>
+          <option>M2</option><option>M3</option><option>Pcs</option>
+          <option>Lusin</option><option>Dus</option><option>Kaleng</option>
+          <option>Galon</option><option>Roll</option><option>Set</option>
+          <option>Unit</option><option>Buah</option><option>Kubik</option>
+        </select>
+      </div>
+
+      <div class="fg full">
+        <label>Lokasi Rak / Area</label>
+        <input id="edit-rak">
+      </div>
+    </div>
+    <div class="fact">
+      <button class="btn btn-p" onclick="simpanEdit()">✓ Simpan Perubahan</button>
+      <button class="btn btn-g" onclick="closeM('m-edit')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: DETAIL ═══ -->
+<div class="mover" id="m-detail" onclick="if(event.target===this)closeM('m-detail')">
+  <div class="modal">
+    <div class="mhead">
+      <span class="mtitle" id="detail-title">Detail Transaksi</span>
+      <div class="mclose" onclick="closeM('m-detail')">✕</div>
+    </div>
+    <div id="detail-body"></div>
+    <div class="fact" style="margin-top:16px;">
+      <button class="btn btn-g" onclick="closeM('m-detail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: KONFIRMASI HAPUS ═══ -->
+<div class="mover" id="m-hapus" onclick="if(event.target===this)closeM('m-hapus')">
+  <div class="modal modal-sm">
+    <div class="mhead">
+      <span class="mtitle" style="color:var(--coral)">🗑 Hapus Data?</span>
+      <div class="mclose" onclick="closeM('m-hapus')">✕</div>
+    </div>
+    <div class="cbody">Yakin ingin menghapus <span class="clabel" id="hapus-label">data ini</span>?<br>Tindakan ini tidak dapat dibatalkan dan stok akan dikembalikan.</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-del" onclick="konfirmHapus()">🗑 Ya, Hapus</button>
+      <button class="btn btn-g" onclick="closeM('m-hapus')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="twrap" id="twrap"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
